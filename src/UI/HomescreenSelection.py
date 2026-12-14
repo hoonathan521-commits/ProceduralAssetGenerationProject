@@ -1,9 +1,14 @@
 import tkinter as tk 
 import customtkinter as ctk 
+import UIGradient as uig 
 
-asset_types = ["Building"] #List of asset type buttons
+asset_types = {"Building"} 
 
-def intialise_homescreen(): 
+def progress_to_asset_selection(asset_type):
+    print("Progressing")
+
+
+def intialise_homescreen(error_message=None): 
     #Initialising the root
     root = tk()
     root.title("Home")
@@ -14,16 +19,20 @@ def intialise_homescreen():
     frame.grid()
     frame.config(bg="#3D319B") #Dark Slate Blue background colour
 
+    if error_message is not None: 
+        err = uig.create_error_label(frame, error_message)
+        err.pack(pady=40)
+
     #Creating relevant labels
     label_welcome = tk.Label(frame, text="WELCOME TO ASSET GENERATION", 
-                     font=("Arial", 24))
+                     font=("Arial", 24), fg="#ffffff") #Label with white text in font Arial of size 24 
     label_welcome.pack()
     label_instructions = tk.Label(frame, 
                                   text="Select a certain asset type from below to start generating!", 
-                                  font=("Arial", 18))
+                                  font=("Arial", 18), fg="#ffffff")
     label_instructions.pack()
 
-    button = ctk.CTkButton(frame, text=asset_types[0])
+    button = ctk.CTkButton(frame, text=asset_types[0], command=lambda: progress_to_asset_selection(asset_types[0]))
     button.pack(padx=20, pady=20)
 
     root.mainloop()
