@@ -8,6 +8,7 @@ import customtkinter as ctk
 asset_type_assets = {
     "Building": ["House"]
 }
+MAX_COLUMN = 3 #Maximum number of columsn for multiple assets 
 
 #Go back to homescreen 
 def back(root, error_mesage=None):
@@ -16,11 +17,18 @@ def back(root, error_mesage=None):
         root = None 
     home.intialise_homescreen(error_message=error_mesage)
 
+def progress_to_asset_generation(asset):
+    print("Progressing...")
+
 def generate_asset_selection(asset_type):
     asset_types = asset_type_assets.keys()
+    has_message = False #Determines an error/success has been made at this window
+
     if asset_type not in asset_types:
         error_message = "Invalid asset type. Please try again. "
         back(None, error_mesage=error_message) #Instantly go back to Homescreen 
+
+    assets = asset_type_assets[asset_type] #Collect list of assets
 
     root = tk.Tk()
     root.title("Asset Selection")
@@ -29,7 +37,35 @@ def generate_asset_selection(asset_type):
     #Create the gradient frame 
     gradient_frame = uig.create_main_frame(root)
     gradient_frame.pack()
-    #Create instruction label 
+
+    #Create back button to go back to the homescreen
+    back_button = ctk.CTkButton(gradient_frame, text="← Back", font=("Arial", 24), corner_radius=20, hover=True, 
+                                text_color="#ffffff", bg_color="#3D319B", command=back(root))
+    back_button.pack()
+    #Create asset type label and instruction label 
+    asset_type_label = ctk.CTkLabel(gradient_frame, text="Asset type:" + asset_type, font=("Arial", 24), 
+                                    text_color="#ffffff", bg_color="#3D319B", border_width=2, border_color="#ffffff")
+    asset_type_label.pack(pady=40)
     instruction_label = tk.Label(gradient_frame, text="Select an asset from the following buttons to begin generating", 
                      font=("Arial", 24), fg="#ffffff")
     instruction_label.pack(pady=40)
+
+    if len(assets) == 1: 
+        asset_button = ctk.CTkButton(gradient_frame, text=assets[0], font=("Arial", 18), corner_radius=4, hover=True, 
+                                   text_color="#ffffff", bg_color="#1B2855", border_width=2, border_color="#ffffff")
+        asset_button.pack()
+    else: 
+        if has_message:
+            rows = 6
+        else: 
+            rows = 5
+
+        #UNCOMMENT BELOW BLOCK STRING for (row, 3) grid of buttons
+        """
+        for i, asset in enumerate(assets): 
+            row = i // MAX_COLUMN
+            col = i % MAX_COLUMN 
+            asset_button = ctk.CTkButton(gradient_frame, text=asset, font=("Arial", 18), corner_radius=4, hover=True, 
+                                   text_color="#ffffff", bg_color="#1B2855", border_width=2, border_color="#ffffff")
+            asset_button.grid(row=row+rows, column=col, padx=10, pady=10)
+        """  

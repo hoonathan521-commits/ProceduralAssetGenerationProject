@@ -2,11 +2,12 @@ import tkinter as tk
 import customtkinter as ctk 
 import UIGradient as uig 
 
-asset_types = {"Building"} 
+from AssetSelection import generate_asset_selection
+
+asset_types = ["Building"]
 
 def progress_to_asset_selection(asset_type):
-    print("Progressing")
-
+    generate_asset_selection(asset_type)
 
 def intialise_homescreen(error_message=None): 
     #Initialising the root
@@ -32,7 +33,9 @@ def intialise_homescreen(error_message=None):
                                   font=("Arial", 18), fg="#ffffff")
     label_instructions.pack()
 
-    button = ctk.CTkButton(frame, text=asset_types[0], command=lambda: progress_to_asset_selection(asset_types[0]))
+    button = ctk.CTkButton(frame, text=asset_types[0], font=("Arial", 18), corner_radius=4, 
+                           hover=True, bg_color="#1B2855", border_width=2, border_color="#ffffff", 
+                           text_color="#ffffff", command=lambda: progress_to_asset_selection(asset_types[0]))
     button.pack(padx=20, pady=20)
 
     root.mainloop()

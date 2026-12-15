@@ -6,7 +6,7 @@ def create_gradient(root, colours, height, width, direction="vertical", corner_r
     return frame 
 
 def create_main_frame(root): #Creating of frame used for majority of the applications 
-    frame = create_gradient(root, ("#1B2855", "#221B55", "#351B55"), 300, 200)
+    frame = create_gradient(root, ("#1B2855", "#221B55", "#351B55"), height=300, width=200)
     return frame 
 
 #Create a success label 
