@@ -1,4 +1,6 @@
-from UI.HomescreenSelection import intialise_homescreen #Import project from different folders 
+from UI import HomescreenSelection as home
+import customtkinter as ctk 
 
 if __name__ == "__main__":
-    intialise_homescreen()
+    root = ctk.CTk()
+    home.intialise_homescreen(root=root)
