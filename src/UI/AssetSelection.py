@@ -38,11 +38,11 @@ def generate_asset_selection(root, asset_type):
     #Create back button to go back to the homescreen
     back_button = ctk.CTkButton(gradient_frame, text="← Back", font=("Arial", 24), corner_radius=20, hover=True, 
                                 text_color="#ffffff", bg_color="#1B2855", command=lambda: back(root=root))
-    back_button.pack(anchor="nw")
+    back_button.place(relx=0.0, rely=0.05)#Use place for specific coordinates widget placement 
     #Create asset type label and instruction label (with centre frame)
     asset_type_label = ctk.CTkLabel(gradient_frame, text="Asset type: " + asset_type, font=("Arial", 24), 
                                     text_color="#ffffff", bg_color="#1B2855", border_width=2, border_color="#ffffff")
-    asset_type_label.pack(anchor="nw", pady=20)
+    asset_type_label.place(relx=0.0, rely=0.1)
 
     instruction_label = ctk.CTkLabel(gradient_frame, text="Select an asset from the following buttons to begin generating", 
                      font=("Arial", 24), text_color="#ffffff", bg_color="#1B2855")
