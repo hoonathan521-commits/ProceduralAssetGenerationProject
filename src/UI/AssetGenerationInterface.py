@@ -1,6 +1,7 @@
 from .RootController import initialse_window_root, clear_root
 from . import UIGradient as uig 
-from .AssetSelection import generate_asset_selection
+from .AssetSelection import generate_asset_selection, asset_type_assets
+from .HomescreenSelection import asset_types
 import customtkinter as ctk 
 from customtkinter import filedialog 
 import os 
@@ -13,7 +14,6 @@ WORD_LIMIT = 150
 previous_text = "" #Each form will only have 1 textbox no matter the asset asset type so this is easier to keep track of text
 #Can change to dictionary if multiple forms have multiple textboxes 
 
-
 def back(root, asset_type):
     clear_root(root)
     generate_asset_selection(root=root, asset_type=asset_type) #Retain asset type 
@@ -22,42 +22,40 @@ def define_form_sections(master, text):
     return ctk.CTkLabel(master, text=text, font=("Arial", 18), text_color="#ffffff", 
                         fg_color="#491B55", border_color="#ffffff", border_width=2)
 
-def generate_checkboxes(master, checkbox_strings, min_relx, min_rely, number_of_columns): 
+def generate_checkboxes(master, checkbox_strings): 
     check_var = ctk.StringVar(value="off")
-    for i, checkbox_name in checkbox_strings: 
+    for i, checkbox_name in enumerate(checkbox_strings): 
         checkbox = ctk.CTkCheckBox(master, text=checkbox_name, variable=check_var, 
                                    onvalue="on", offvalue="off")
-        checkbox.place(relx=min_relx + ((i%number_of_columns)*(1/number_of_columns)), 
-                       rely=min_rely + ((i//number_of_columns)*0.03))
+        checkbox.pack(side="left")
         
-def generate_radiobuttons(master, radiobutton_strings, min_relx, min_rely, number_of_columns):
+def generate_radiobuttons(master, radiobutton_strings):
     radio_var = ctk.StringVar(value="None") #Default value to None
-    for i, radio_name in radiobutton_strings: 
+    for i, radio_name in enumerate(radiobutton_strings): 
         radiobutton = ctk.CTkRadioButton(master, text=radio_name, variable=radio_var, value=radio_name) 
         #Leave the value of the radio button the same for consistency
-        radiobutton.place(relx=min_relx + ((i%number_of_columns)*(1/number_of_columns)), 
-                       rely=min_rely + ((i//number_of_columns)*0.03))
+        radiobutton.pack(side="left")
 
 def update_slider_label(label, slider): 
     value = round(slider.get())
     label.configure(text=str(value))
 
-def generate_slider(master, title_text, min_relx, min_rely, min_val, max_val): 
+def generate_slider(master, title_text, min_val, max_val): 
     slider_title_label = ctk.CTkLabel(master, text=title_text, font=("Arial", 15), 
-                                      text_color="#ffffff")
-    slider_title_label.place(relx=min_relx, rely=min_rely)
+                                      text_color="#ffffff", bg_color="#1B2855")
+    slider_title_label.pack(side="left")
 
     #Result label is defined first, then slider and position is defined and then result label position is defined
     #This is so that result label and slider can be passed into the slider command callback
-    result_label = ctk.CTkSlider(master, text="Initial text", font=("Arial", 15), text_color="#ffffff") #Will be adjustable by the slider
+    result_label = ctk.CTkLabel(master, text="0", font=("Arial", 15), text_color="#ffffff", bg_color="#1B2855") #Will be adjustable by the slider
     slider = ctk.CTkSlider(master, from_=min_val, to=max_val, command=lambda: update_slider_label(result_label, slider))
-    slider.place(relx=min_relx+0.4, rely=min_rely)
-    result_label.place(relx=min_relx + (slider.winfo_width()/100) + 0.1, rely=min_rely)
+    slider.pack(side="left")
+    result_label.pack(side="left")
 
-    min_label = ctk.CTkLabel(master, text=str(min_val), font=("Arial", 15), text_color="#ffffff")
-    min_label.place(relx=min_relx+0.4, rely=min_rely+0.03) #Hard-coded offset - may need adjustable directly or through parameter
-    max_label = ctk.CTkLabel(master, text=str(max_val), font=("Arial", 15), text_color="#ffffff")
-    max_label.place(relx=min_relx+0.4 + slider.winfo_width()/100, rely=min_rely+0.03) #Place the maxlabel at eht other end of the slider
+    min_label = ctk.CTkLabel(master, text=str(min_val), font=("Arial", 15), text_color="#ffffff", bg_color="#1B2855")
+    min_label.pack(side="left", padx=(10, 5))
+    max_label = ctk.CTkLabel(master, text=str(max_val), font=("Arial", 15), text_color="#ffffff", bg_color="#1B2855")
+    max_label.pack(side="left", padx=(5, 10)) #Place the maxlabel at the other end of the slider
 
 def update_word_count(textbox, label): 
     global previous_text
@@ -76,84 +74,92 @@ def update_word_count(textbox, label):
             textbox.configure(bg_color="#1B2855")
         previous_text = text 
 
-def generate_textbox(frame, minrelx, minrely, width_rel, height_rel, initial_text): 
+def generate_textbox(frame, initial_text): 
     word_count_label = ctk.CTkLabel(frame, text=f"Word Count: 0/{WORD_LIMIT}", font=("Arial", 15), text_color="#ffffff")
-    textbox = ctk.CTkTextbox(frame, border_color="#ffffff", border_width=2, text_color="#ffffff", bg_color="#1B2855")
-    textbox.place(relx=minrelx, rely=minrely, relwidth=width_rel, relheight=height_rel)
+    textbox = ctk.CTkTextbox(frame, border_color="#ffffff", border_width=2, text_color="#ffffff", bg_color="#1B2855", width=300, height=200)
+    textbox.pack()
     textbox.insert("0.0", initial_text)
-    word_count_label.place(relx=minrelx + 0.01 + textbox.winfo_width()/100, rely=minrely + 0.01 + textbox.winfo_height()/100)
+    word_count_label.pack(anchor="se", padx=20)
     textbox.bind("<KeyRelease>", command = lambda event: update_word_count(textbox, word_count_label))
 
+#Typically, forms should only take in frame as a single parameter and no extra parameter
 def house_form(frame):
     #Floor Slider
     floors_label = define_form_sections(frame, "Floors")
-    floors_label.place(relx=0.0, rely=0.55)
-    generate_slider(frame, "Number of floors:", 0.1, 0.57, 1, 3)
+    floors_label.pack(anchor="nw", pady=10)
+    generate_slider(frame, "Number of floors:", 1, 3)
 
     #Style of House 
     style_label = define_form_sections(frame, "Styles")
-    style_label.place(relx=0.0, rely=0.63)
+    style_label.pack(anchor="nw", pady=10)
     style_names = ["Futuristic", "Cartoony", "Simplistic", "Modern", "Ambandoned", "Ragged"]
-    generate_radiobuttons(frame, radiobutton_strings=style_names, min_relx=0.1, min_rely=0.65, number_of_columns=4)
+    generate_radiobuttons(frame, radiobutton_strings=style_names)
 
     #Doors
     doors_label = define_form_sections(frame, "Doors")
-    doors_label.place(relx=0.0, rely=0.7)
+    doors_label.pack(anchor="nw")
     door_types = ["Front Door", "Back Door", "Side Door"]
-    current_rely=0.71
     for i, types in enumerate(door_types): 
         #The following labels will have no variable assigned to them as we dont need to change them
-        ctk.CTkLabel(frame, text=types, font=("Arial", 20), text_color="#ffffff").place(relx=0.1, rely=current_rely)
-        current_rely += 0.01
+        ctk.CTkLabel(frame, text=types, font=("Arial", 20), text_color="#ffffff").pack(anchor="nw", padx=20)
         need_slider = True 
-        if i == 1: 
+        slider_titles=["Number of Side Doors", "Number of Back Doors"]
+        if i == 0: 
             need_slider = False 
         if need_slider: 
-            current_rely += 0.03 
+            generate_slider(frame, slider_titles[i-1], 0, 2) #Both sliders will have same maximum and minimum
+            
 
-        ctk.CTkLabel(frame, text="Windows:", font=("Arial", 16), text_color="#ffffff").place(relx=0.2, rely=current_rely)
-        generate_radiobuttons(frame, ["None", "Circular", "Square"], min_relx=0.3, min_rely=current_rely)
-        current_rely += 0.01
-        ctk.CTkLabel(frame, text="Has Steps:", font=("Arial", 16), text_color="#ffffff").place(relx=0.2, rely=current_rely)
-        generate_radiobuttons(frame, ["Yes", "No"],  min_relx=0.3, min_rely=current_rely)
-        current_rely += 0.01
-        ctk.CTkLabel(frame, text="Doorknob:", font=("Arial", 16), text_color="#ffffff").place(relx=0.2, rely=current_rely)
-        generate_radiobuttons(frame, ["Spherical", "Handle"], min_relx=0.3, min_rely=current_rely)
-        current_rely += 0.01
+        ctk.CTkLabel(frame, text="Windows:", font=("Arial", 16), text_color="#ffffff").pack(anchor="nw", padx=20)
+        generate_radiobuttons(frame, ["None", "Circular", "Square"])
 
-    #current_rely is now ~0.79 so rely would be 0.8 
+        ctk.CTkLabel(frame, text="Has Steps:", font=("Arial", 16), text_color="#ffffff").pack(anchor="nw", padx=20)
+        generate_radiobuttons(frame, ["Yes", "No"])
+        
+        ctk.CTkLabel(frame, text="Doorknob:", font=("Arial", 16), text_color="#ffffff").pack(anchor="nw", padx=20)
+        generate_radiobuttons(frame, ["Spherical", "Handle"])
+
     #Windows section 
     windows_label = define_form_sections(frame, "Windows")
-    windows_label.place(relx=0.0, rely=0.8)
-    generate_slider(frame, "Number of Square Windows:", 0.1, 0.81, 1, 10)
-    generate_slider(frame, "Number of Circular Windows:", 0.1, 0.85, 0, 10) #Can have 0 circular windows - default is to have at least 1 square window
+    windows_label.pack(anchor="nw")
+    generate_slider(frame, "Number of Square Windows:", 1, 10)
+    generate_slider(frame, "Number of Circular Windows:", 0, 10) #Can have 0 circular windows - default is to have at least 1 square window
 
     #Roof section 
     roof_label = define_form_sections(frame, "Roof")
-    roof_label.place(relx=0.0, rely=0.9)
+    roof_label.pack(anchor="nw")
     #One-liners used as some labels we dont need to preserve
-    ctk.CTkLabel(frame, text="Shape:", font=("Arial", 16), text_color="#ffffff").place(relx=0.1, rely=0.91)
-    generate_radiobuttons(frame, ["Flat", "Gables"], 0.2, 0.91, 2)
-    ctk.CTkLabel(frame, text="Decorations:", font=("Arial", 16), text_color="#ffffff").place(relx=0.1, rely=0.92)
-    generate_radiobuttons(frame, ["Eaves & Soffits", "Fascia", "Windows", "Chimney", "Satellite Dish", "Solar panels"], 0.2, 0.92, 3)
+    ctk.CTkLabel(frame, text="Shape:", font=("Arial", 16), text_color="#ffffff").pack(anchor="nw", padx=20)
+    generate_radiobuttons(frame, ["Flat", "Gables"], 8)
+    ctk.CTkLabel(frame, text="Decorations:", font=("Arial", 16), text_color="#ffffff").pack(anchor="nw", padx=20)
+    generate_checkboxes(frame, ["Eaves & Soffits", "Fascia", "Windows", "Chimney", "Satellite Dish", "Solar panels"], 8)
 
     #Decoration section 
     decorations_label = define_form_sections(frame, "Decorations")
-    decorations_label.place(relx=0.0, rely=0.94)
-    generate_radiobuttons(frame, ["Porch", "Driveway", "Walkway", "Shutters", "Back garden"], 0.1, 0.95, 5)
+    decorations_label.pack(anchor="nw")
+    generate_checkboxes(frame, ["Porch", "Driveway", "Walkway", "Shutters", "Back garden"], 8)
 
     #Custom Requirements 
     custom_requirements_label = define_form_sections(frame, "Custom Requirements")
-    custom_requirements_label.place(relx=0.0, rely=0.96)
-    generate_textbox(frame, 0.1, 0.97, 0.8, 0.02)
+    custom_requirements_label.pack(anchor="nw")
+    generate_textbox(frame, "Type additional requirements here...")
+
+    generate_button = ctk.CTkButton(frame, text="Generate", text_color="#ffffff", corner_radius=4, 
+                           hover=True, bg_color="#3D319B", border_width=2, border_color="#ffffff")
+    generate_button.pack(anchor="center", padx=20, pady=20)
+
+def process_house_form(inputs, error_label_infos):
+    print("In Progress...")
+
 
 def remove_file(file, file_labels, buttons, attachment_count_label, error_label_info):
     global imported_files
     index = imported_files.index(file) #Get the index of the file to be removed
     removed_file = imported_files.remove(file)
-    if not removed_file: 
+    error_label = error_label_info[0]
+
+    if removed_file is not None: 
         #Get the error information and configure the error 
-        error_label = error_label_info[0]
         error_label.configure(text="ERROR: Unable to remove file. Please try again.")
         error_label.place(relx=error_label_info[1][0], rely=error_label_info[1][1])
     else: 
@@ -167,6 +173,7 @@ def remove_file(file, file_labels, buttons, attachment_count_label, error_label_
         button.place_forget() #Hide the label
         #Update attachment count label 
         attachment_count_label.configure(text=f"Imported attachments: {len(imported_files)}/{IMPORT_FILE_CAPACITY}")
+        error_label.place_forget() #Hide the error label regardless
 
 def import_file(file_labels, buttons, attachment_count_label, error_label_info):
     filepath = filedialog.askopenfilename(
@@ -194,47 +201,54 @@ def import_file(file_labels, buttons, attachment_count_label, error_label_info):
                 attachment_count_label.configure(text=f"Imported attachments: {len(imported_files)}/{IMPORT_FILE_CAPACITY}")
                 error_message = None 
             else: 
-                error_message = f"ERROR: {filepath} was already imported"
+                error_message = f"ERROR: {os.path.basename(filepath)} was already imported"
         else: 
             error_message = f"ERROR: Number of imported files already at capacity {IMPORT_FILE_CAPACITY}"
     else: 
         error_message = f"ERROR: Unable to add the file. Please try again."
 
+    error_label = error_label_info[0]
     if error_message: 
-        error_label = error_label_info[0]
         error_label.configure(text=error_message)
         error_label.place(relx=error_label_info[1][0], rely=error_label_info[1][1])
+    else: 
+        error_label.place_forget() 
 
+def tailor_form(asset_type, asset, frame):
+    #This is a dictionary showing the relationship of the asset to its generation form
+    #Add different generation forms by defining its function and the asset name 
+    building_asset_tailoring = {
+        "House": house_form #DO NOT INCLUDE PARENTHESIS!!! (it will call function immediately)
+    }
+    #Tracks asset types with the assets tailoring
+    asset_type_tailoring = {
+        "Building": building_asset_tailoring
+    }
 
-def initialise_generation_form(root, asset, asset_type, error_message=None): 
+    asset_type_tailoring_dict = asset_type_tailoring[asset_type]
+    tailoring_form_function = asset_type_tailoring_dict[asset]
+    if callable(tailoring_form_function):
+        tailoring_form_function(frame)
+
+def initialise_generation_form(root, asset, asset_type): 
     initialse_window_root(root=root, geometry="800x1000", title="Asset Generation of " + asset)
-    gradient_frame = uig.create_main_frame(root)
-    gradient_frame.pack(fill="both", expand=True, padx=0, pady=0)
-    y_offset = 0.0 #For error messaages 
+    scrollable_frame = ctk.CTkScrollableFrame(root, corner_radius=2, fg_color="#1B2855")
+    scrollable_frame.pack(fill="both", expand=True, padx=0, pady=0)
 
-    if error_message is not None: 
-            err = uig.create_error_frame(gradient_frame)
-            err.place(relx=0.0, rely=0.0, relwidth=1, relheight=0.2)
-            err_label = ctk.CTkLabel(err, text="ERROR: " + error_message, font=("Arial", 15), text_color="#ffffff")
-            err_label.pack(pady=50)
-            y_offset=0.15
-
-    
-    back_button = ctk.CTkButton(gradient_frame, text="← Back", font=("Arial", 24), corner_radius=20, hover=True, 
+    back_button = ctk.CTkButton(scrollable_frame, text="← Back", font=("Arial", 24), corner_radius=20, hover=True, 
                                         text_color="#ffffff", bg_color="#1B2855", command=lambda: back(root=root, asset_type=asset_type))
-    back_button.place(relx=0.0, rely=0.05+y_offset)
-    asset_label = ctk.CTkLabel(gradient_frame, text="Asset: " + asset, font=("Arial", 24), 
+    back_button.pack(anchor="nw")
+    asset_label = ctk.CTkLabel(scrollable_frame, text="Asset: " + asset, font=("Arial", 24), 
                                 text_color="#ffffff", bg_color="#1B2855", border_width=2, border_color="#ffffff")
-    asset_label.place(relx=0.0, rely=0.1+y_offset)
+    asset_label.pack(anchor="nw", pady=10)
 
     #Start with initialising the common form fiels for all asset eg import 
-    import_title = ctk.CTkLabel(gradient_frame, text="Import File", font=("Arial", 18), 
+    import_title = ctk.CTkLabel(scrollable_frame, text="Import File", font=("Arial", 18), 
                                 text_color="#ffffff", fg_color="#491B55", border_color="#ffffff", border_width=2)
-    import_title.place(relx=0.0, rely=0.15+y_offset)
+    import_title.pack(anchor="nw", pady=10)
 
-    import_file_frame = ctk.CTkFrame(gradient_frame, bg_color="#ffffff", fg_color="#491B55", border_color="#ffffff", border_width=5)
-    import_file_frame.place(relx=0.0, rely=0.2+y_offset, relwidth=1, relheight=0.25)
-    import_file_frame.pack(fill="both", expand=True)
+    import_file_frame = ctk.CTkFrame(scrollable_frame, bg_color="#ffffff", fg_color="#491B55", border_color="#ffffff", border_width=5)
+    import_file_frame.place(relx=0.0, rely=0.4, relwidth=1, relheight=0.25)
     imported_file_labels = []
     remove_buttons = []
 
@@ -250,10 +264,10 @@ def initialise_generation_form(root, asset, asset_type, error_message=None):
         imported_file_labels.append((name_label, (0.02+(i*0.2), 0.25))) #Keep track of the individual label and its placement
         remove_buttons.append((remove_button, (0.02 + (i*0.2), 0.37))) #Same logic for the labels 
 
-    error_label = ctk.CTkLabel(import_file_frame, text="Initial text", font=("Arial", 24), 
-                                       text_color="#E51717")
+    error_label = ctk.CTkLabel(import_file_frame, text="Initial text", font=("Arial", 16), 
+                                       text_color="#E51717", justify="center")
     error_label.place_forget()
-    error_label_info = (error_label, (0.02, 0.45))
+    error_label_info = (error_label, (0.02, 0.75))
     file_capacity_label = ctk.CTkLabel(import_file_frame, text=f"Imported attachments: {len(imported_files)}/{IMPORT_FILE_CAPACITY}", 
                                        text_color="#ffffff", font=("Arial", 16))
     file_capacity_label.place(relx=0.75, rely=0.5)
@@ -262,3 +276,5 @@ def initialise_generation_form(root, asset, asset_type, error_message=None):
                                            command= lambda: import_file(file_labels=imported_file_labels, buttons=remove_buttons, 
                                                                         attachment_count_label=file_capacity_label, error_label_info=error_label_info))
     import_file_button.place(relx=0.02, rely=0.5)
+
+    tailor_form(asset_type=asset_type, asset=asset, frame=scrollable_frame) #Generate relevant form
