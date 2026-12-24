@@ -96,7 +96,7 @@ def generate_slider(master, title_text, min_val, max_val, default=None):
     error_checkbox_label = define_error_label(master)
     error_checkbox_label.pack(pady=10)
 
-    return slider, error_checkbox_label
+    return slider, min_val, max_val, error_checkbox_label
 
 def update_word_count(textbox, label): 
     global previous_text
@@ -148,13 +148,13 @@ def house_form(frame):
     #Floor Slider
     floors_label = define_form_sections(frame, "Floors*")
     floors_label.pack(anchor="nw", pady=10)
-    (floor_slider, floor_slider_err) = generate_slider(frame, "Number of floors:", 1, 3)
+    (floor_slider, (min_floor, max_floor), floor_slider_err) = generate_slider(frame, "Number of floors:", 1, 3)
 
     #Style of House 
     style_label = define_form_sections(frame, "Styles*")
     style_label.pack(anchor="nw", pady=10)
     style_names = ["Futuristic", "Cartoony", "Simplistic", "Modern", "Ambandoned", "Ragged"]
-    (style_name_rb, style_name_err) = generate_radiobuttons(frame, radiobutton_strings=style_names)
+    (style_name_rb, style_name_err) = generate_radiobuttons(frame, radiobutton_strings=style_names, default_value="Simplistic")
 
     #Doors
     doors_label = define_form_sections(frame, "Doors*")
@@ -173,8 +173,8 @@ def house_form(frame):
         if i == 0: 
             need_slider = False 
         if need_slider: 
-            (slider, slider_err) = generate_slider(door_type_frame, slider_titles[i-1], 0, 2) #Both sliders will have same maximum and minimum
-            slider_dict_doors[types] = (slider, slider_err) #Put tuples in dictionary with their respective door types
+            (slider, (min_val, max_val), slider_err) = generate_slider(door_type_frame, slider_titles[i-1], 0, 2) #Both sliders will have same maximum and minimum
+            slider_dict_doors[types] = (slider, (min_val, max_val), slider_err) #Put tuples in dictionary with their respective door types
             
         window_shape_frame = ctk.CTkFrame(door_type_frame, fg_color="#1B2855")
         window_shape_frame.pack(fill="both", expand=True, padx=10)
@@ -203,8 +203,8 @@ def house_form(frame):
     #Windows section 
     windows_label = define_form_sections(frame, "Windows*")
     windows_label.pack(anchor="nw", pady=10)
-    (square_window_slider, square_window_err) = generate_slider(frame, "Number of Square Windows:", 1, 10)
-    (circular_window_slider, circular_window_err) = generate_slider(frame, "Number of Circular Windows:", 0, 10) #Can have 0 circular windows - default is to have at least 1 square window
+    (square_window_slider, (min_square_window, max_square_window), square_window_err) = generate_slider(frame, "Number of Square Windows:", 1, 10)
+    (circular_window_slider, (min_circular_window, max_circular_window), circular_window_err) = generate_slider(frame, "Number of Circular Windows:", 0, 10) #Can have 0 circular windows - default is to have at least 1 square window
 
     #Roof section 
     roof_label = define_form_sections(frame, "Roof*")
@@ -238,17 +238,23 @@ def house_form(frame):
     generate_button = ctk.CTkButton(generate_button_frame, text="Generate", text_color="#ffffff", corner_radius=4, 
                            hover=True, bg_color="#3D319B", border_width=2, border_color="#ffffff")
     generate_button.pack(anchor="center", padx=10, pady=10)
+    generate_error_label = define_error_label(generate_button_frame)
+    generate_error_label.pack(pady=10)
 
     radio_button_tuples = [(style_name_rb, style_name_err, "Style"), (roof_label_rb, roof_label_err, "Roof Shape")]
     checkbox_tuples = [(roof_decor_check, _, "Roof Decoration"), (decor_check, _, "House Decorations")]
-    sliders = [(square_window_slider, square_window_err, "Number Of Square Windows"), (circular_window_slider, circular_window_err, "Number of Circular Windows"), (floor_slider, floor_slider_err, "Number of Floors")]
-    for i, slider_tuple in enumerate(slider_dict_doors): 
-        slider_tup = (slider_tuple[0], slider_tuple[1], slider_titles[i])
+    sliders = [(square_window_slider, (min_square_window, max_square_window), square_window_err, "Number Of Square Windows"), 
+               (circular_window_slider, (min_circular_window, max_circular_window), circular_window_err, "Number of Circular Windows"), 
+               (floor_slider, (min_floor, max_floor), floor_slider_err, "Number of Floors")]
+    
+    
+    for i, slider_tuple in enumerate(slider_dict_doors.values()): 
+        slider_tup = (slider_tuple[0], (slider_tuple[1][0], slider_tuple[1][0]), slider_titles[i])
         sliders.append(slider_tup)
-    for door_feature, rb_dict in doorknob_rb_dict.items(): 
-        for door_type, rb_tup in rb_dict: 
+    for door_feature, rb_dict in radio_buttons_dict_doors.items(): 
+        for door_type, rb_tup in rb_dict.items(): 
             relationship_string = door_type + " " + door_feature
-            radio_button_tuples.append(rb_tup[0], rb_tup[1], relationship_string)
+            radio_button_tuples.append((rb_tup[0], rb_tup[1], relationship_string))
 
     form_inputs = {
         "Radiobuttons": radio_button_tuples, #Check whether 1 option was actually selected
@@ -256,10 +262,10 @@ def house_form(frame):
         "Checkboxes": checkbox_tuples, 
         "Textboxes": (textbox, _, placeholder_text, "User Requirements")
     }
-    generate_button.configure(command = lambda: process_house_form(form_inputs, "House", "Building"))
+    generate_button.configure(command = lambda: process_house_form(form_inputs, "House", "Building", generate_error_label))
         
 
-def process_house_form(inputs, asset, asset_type):
+def process_house_form(inputs, asset, asset_type, error_label):
     #Usually can_submit will always be true as these validations are already enforced
     #This is just a secondary-validation check and None input filtering 
     global imported_files
@@ -279,8 +285,9 @@ def process_house_form(inputs, asset, asset_type):
     #Validate Sliders
     for sliders in slider_tup: 
         slider_val = sliders[0].get()
-        minimum_val = sliders[0].from_
-        maximum_val = sliders[0].to
+        boundary_tup = sliders[1]
+        minimum_val = boundary_tup[0]
+        maximum_val = boundary_tup[1]
         err_message = None 
         if slider_val is None: 
             err_message = "ERROR: Slider value doesn't exist!"
@@ -293,15 +300,14 @@ def process_house_form(inputs, asset, asset_type):
 
     #Filter non-required None values
     input_checkboxes = []
-    for checkbox_tup in checkboxes: 
-        checkbox_input_fields = []
-        for checkbox in checkbox_tup: 
-            toggle = checkbox[0].get()
-            if toggle == "on": 
-                checkbox_input_fields.append((checkbox[1]))
-        input_checkboxes.append((checkbox_input_fields, checkbox_tup[2]))
+    for checkbox in checkboxes:
+        checkbox_tup_list = checkbox[0]
+        category = checkbox[2]
+        checkbox_input_fields = [label for var, label in checkbox_tup_list if var.get() == "on"]
+        input_checkboxes.append((checkbox_input_fields, category))
+            
     
-    textbox_text = textboxes[0].get("0.0", "end")
+    textbox_text = textboxes[0].get("0.0", "end-1c")
     #Determine whether there was user input 
     if textbox_text == "" or textbox_text is None or textbox_text == textboxes[2]: 
         validated_inputs = {
@@ -321,6 +327,9 @@ def process_house_form(inputs, asset, asset_type):
 
     if can_submit: 
         process_form(validated_inputs, asset, asset_type)
+    else: 
+        set_error(error_label, "ERROR: Unable to submit form. Please check the form and retry again.")
+
 
 def update_import_file_frame(import_file_frame, error_label, attachment_label):
     #Clear existing widgets 
