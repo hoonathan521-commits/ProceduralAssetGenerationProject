@@ -96,7 +96,7 @@ def generate_slider(master, title_text, min_val, max_val, default=None):
     error_checkbox_label = define_error_label(master)
     error_checkbox_label.pack(pady=10)
 
-    return slider, min_val, max_val, error_checkbox_label
+    return slider, (min_val, max_val), error_checkbox_label
 
 def update_word_count(textbox, label): 
     global previous_text
