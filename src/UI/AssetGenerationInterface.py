@@ -89,7 +89,7 @@ def generate_slider(master, title_text, min_val, max_val, default=None):
     slider.configure(command=update_slider_label) #Value is already directly passed when slider updates
 
     min_label = ctk.CTkLabel(slider_frame, text=str(min_val), font=("Arial", 15), text_color="#ffffff", bg_color="#1B2855")
-    min_label.grid(row=1, column=1, sticky="w") #SPlace minlabel at the one end of the slider
+    min_label.grid(row=1, column=1, sticky="w") #Place minlabel at the one end of the slider
     max_label = ctk.CTkLabel(slider_frame, text=str(max_val), font=("Arial", 15), text_color="#ffffff", bg_color="#1B2855")
     max_label.grid(row=1, column=2, sticky="e") #Place the maxlabel at the other end of the slider
 
@@ -160,7 +160,7 @@ def house_form(frame):
     doors_label = define_form_sections(frame, "Doors*")
     doors_label.pack(anchor="nw", pady=10)
     door_types = ["Front Door", "Back Door", "Side Door"]
-    slider_titles=["Number of Side Doors", "Number of Back Doors"]
+    slider_titles=["Number of Back Doors", "Number of Side Doors"]
     slider_dict_doors = {} #These dictionaries will have door type as key and the relevant tuple as values
     radio_buttons_dict_doors = {"Window": {}, "Has Steps": {}, "Doorknob": {}}
     for i, types in enumerate(door_types): 
@@ -249,7 +249,7 @@ def house_form(frame):
     
     
     for i, slider_tuple in enumerate(slider_dict_doors.values()): 
-        slider_tup = (slider_tuple[0], (slider_tuple[1][0], slider_tuple[1][0]), slider_titles[i])
+        slider_tup = (slider_tuple[0], (slider_tuple[1][0], slider_tuple[1][1]), slider_titles[i])
         sliders.append(slider_tup)
     for door_feature, rb_dict in radio_buttons_dict_doors.items(): 
         for door_type, rb_tup in rb_dict.items(): 
@@ -283,6 +283,7 @@ def process_house_form(inputs, asset, asset_type, error_label):
             can_submit = False 
 
     #Validate Sliders
+    new_slider_tup_list = []
     for sliders in slider_tup: 
         slider_val = sliders[0].get()
         boundary_tup = sliders[1]
@@ -295,8 +296,11 @@ def process_house_form(inputs, asset, asset_type, error_label):
             err_message = "ERROR: Slider value out of bounds!"
         if err_message is not None: 
             can_submit = False 
-            err = sliders[1]
+            err = sliders[2]
             set_error(err, err_message)
+
+        slider_tup = (str(round(slider_val)), sliders[3])
+        new_slider_tup_list.append(slider_tup)
 
     #Filter non-required None values
     input_checkboxes = []
