@@ -260,7 +260,7 @@ def house_form(frame):
         "Radiobuttons": radio_button_tuples, #Check whether 1 option was actually selected
         "Sliders": sliders, #Requires Validating 
         "Checkboxes": checkbox_tuples, 
-        "Textboxes": (textbox, _, placeholder_text, "User Requirements")
+        "Textboxes": (textbox, _, placeholder_text, "Custom Requirements")
     }
     generate_button.configure(command = lambda: process_house_form(form_inputs, "House", "Building", generate_error_label))
         
@@ -299,8 +299,9 @@ def process_house_form(inputs, asset, asset_type, error_label):
             err = sliders[2]
             set_error(err, err_message)
 
-        slider_tup = (str(round(slider_val)), sliders[3])
-        new_slider_tup_list.append(slider_tup)
+        processed_slider_tup = (str(round(slider_val)), sliders[len(sliders) -1])
+        new_slider_tup_list.append(processed_slider_tup)
+    print("Processed sliders:", new_slider_tup_list)
 
     #Filter non-required None values
     input_checkboxes = []
@@ -316,15 +317,15 @@ def process_house_form(inputs, asset, asset_type, error_label):
     if textbox_text == "" or textbox_text is None or textbox_text == textboxes[2]: 
         validated_inputs = {
             "Radiobuttons": rbs_tup, 
-            "Sliders": slider_tup, 
+            "Sliders": new_slider_tup_list, 
             "Checkboxes": input_checkboxes
         }
     else:
         validated_inputs = {
             "Radiobuttons": rbs_tup, 
-            "Sliders": slider_tup, 
+            "Sliders": new_slider_tup_list, 
             "Checkboxes": input_checkboxes, 
-            "Textboxes": textboxes
+            "Textboxes": [textboxes]
         }
     if len(imported_files) > 0: 
         validated_inputs["Imported Files"] = imported_files
